@@ -11,6 +11,7 @@ logs/
 *.sqlite
 *.db
 backend/app.db
+.tmp_norm/
 
 # Data pipeline files
 venv/
