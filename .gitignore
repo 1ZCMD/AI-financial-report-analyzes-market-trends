@@ -9,3 +9,5 @@ data/parsed/
 data/cache/
 logs/
 *.sqlite
+*.db
+backend/app.db
