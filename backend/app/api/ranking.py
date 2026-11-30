@@ -1,7 +1,10 @@
 """品种排行：按一致性预期指数排序。
 
 日期规则：非交易日回退到不晚于请求日期的最近一个有排行数据的交易日。
-返回结构改为 {"date": 实际交易日, "items": [...]}，date 为 null 表示无数据。
+返回结构（沿用项目 {code,msg,data} 约定）：
+    {code: 0, msg: "success", date: "2024-03-22", data: [ ... ]}
+- data 与原实现一致，仍为排行榜数组，内部字段不变；
+- date 是与 data 同级的实际数据日期，无数据时为 null。
 """
 from datetime import date as date_cls
 
@@ -29,8 +32,10 @@ def ranking(
     trade_date = sentiment_repository.latest_date_on_or_before(
         db, variety_code=None, on_or_before=requested, require_index=True
     )
+    requested_str = requested.isoformat() if requested else None
+
     if not trade_date:
-        return ok({"date": None, "requestedDate": requested.isoformat() if requested else None, "items": []})
+        return ok([], date=None, requestedDate=requested_str)
 
     q = (
         db.query(DailySentiment, Variety.name)
@@ -45,17 +50,14 @@ def ranking(
     )
     rows = q.limit(limit).all()
 
-    return ok({
-        "date": trade_date.isoformat(),
-        "requestedDate": requested.isoformat() if requested else None,
-        "type": type,
-        "items": [
-            {
-                "variety": s.variety_code,
-                "name": name or s.variety_code,
-                "consensusIndex": float(s.consensus_index),
-                "institutionCount": s.institution_count,
-            }
-            for s, name in rows
-        ],
-    })
+    items = [
+        {
+            "variety": s.variety_code,
+            "name": name or s.variety_code,
+            "consensusIndex": float(s.consensus_index),
+            "institutionCount": s.institution_count,
+        }
+        for s, name in rows
+    ]
+
+    return ok(items, date=trade_date.isoformat(), requestedDate=requested_str)

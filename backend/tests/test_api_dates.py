@@ -82,18 +82,20 @@ def test_views_empty_date_when_no_history(db):
 
 
 def test_ranking_falls_back_and_returns_date(db):
-    data = body(ranking(date="2024-03-23", type="bull", limit=10, db=db))
-    assert data["date"] == "2024-03-22"
-    assert len(data["items"]) == 2
-    assert data["items"][0]["consensusIndex"] >= data["items"][1]["consensusIndex"]
+    resp = ranking(date="2024-03-23", type="bull", limit=10, db=db)
+    assert resp["code"] == 0
+    assert resp["date"] == "2024-03-22"          # 与 data 同级
+    assert resp["requestedDate"] == "2024-03-23"
+    assert len(resp["data"]) == 2                 # data 仍是数组
+    assert resp["data"][0]["consensusIndex"] >= resp["data"][1]["consensusIndex"]
 
 
 def test_ranking_empty_when_no_history(db):
-    data = body(ranking(date="2024-03-01", type="bull", limit=10, db=db))
-    assert data["date"] is None
-    assert data["items"] == []
+    resp = ranking(date="2024-03-01", type="bull", limit=10, db=db)
+    assert resp["date"] is None
+    assert resp["data"] == []
 
 
 def test_ranking_bear_order(db):
-    data = body(ranking(date="2024-03-22", type="bear", limit=10, db=db))
-    assert data["items"][0]["variety"] == "RB"  # -? RB=0, CU=28.6 → 升序 RB 在前
+    resp = ranking(date="2024-03-22", type="bear", limit=10, db=db)
+    assert resp["data"][0]["variety"] == "RB"  # RB=0, CU=28.6 → 升序 RB 在前

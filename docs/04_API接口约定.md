@@ -58,16 +58,13 @@
 
 `type`：`bull`（默认）| `bear`。
 
-非交易日回退到最近一个**有排行榜数据**的交易日；响应改为 `{date, requestedDate, type, items}`，`date=null` 表示无数据。
+非交易日回退到最近一个**有排行榜数据**的交易日。响应沿用 `{code, msg, data}`，`date` 与 `data` 同级；`data` 仍是排行榜数组，内部字段不变；无数据时 `date=null`、`data=[]`。
 
 ```json
-{"code":0,"msg":"success","data":{
-  "date":"2024-03-22","requestedDate":"2024-03-23","type":"bull",
-  "items":[
-    {"variety":"CU","name":"沪铜","consensusIndex":28.6,"institutionCount":14},
-    {"variety":"RB","name":"螺纹钢","consensusIndex":0.0,"institutionCount":14}
-  ]
-}}
+{"code":0,"msg":"success","date":"2024-03-22","requestedDate":"2024-03-23","data":[
+  {"variety":"CU","name":"沪铜","consensusIndex":28.6,"institutionCount":14},
+  {"variety":"RB","name":"螺纹钢","consensusIndex":0.0,"institutionCount":14}
+]}
 ```
 
 ## 6. GET /api/v1/reports/{id}
