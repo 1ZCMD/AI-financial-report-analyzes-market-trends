@@ -11,3 +11,13 @@ logs/
 *.sqlite
 *.db
 backend/app.db
+
+# Data pipeline files
+venv/
+data/cleaned/
+data/normalized/
+data/review/
+data/rejected/
+test_samples/
+delivery/
+*.bak
