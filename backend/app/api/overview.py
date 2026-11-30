@@ -1,4 +1,8 @@
-"""市场概览：KPI + 仪表盘指数。"""
+"""市场概览：KPI + 仪表盘指数。
+
+日期规则：前端传入的 date 是"用户选择的日期"，接口返回的 date 是"实际有数据的交易日"。
+非交易日（周末/节假日）自动回退到不晚于该日期的最近一个有快照的交易日。
+"""
 from datetime import date as date_cls
 
 from fastapi import APIRouter, Depends, Query
@@ -6,19 +10,10 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import DailyPrice, DailySentiment
+from ..repositories import sentiment_repository
 from ..schemas.response import ok
 
 router = APIRouter(tags=["overview"])
-
-
-def _latest_trade_date(db: Session, variety: str):
-    row = (
-        db.query(DailySentiment.trade_date)
-        .filter(DailySentiment.variety_code == variety)
-        .order_by(DailySentiment.trade_date.desc())
-        .first()
-    )
-    return row[0] if row else None
 
 
 @router.get("/overview")
@@ -27,7 +22,10 @@ def overview(
     date: str = Query(None),
     db: Session = Depends(get_db),
 ):
-    trade_date = date_cls.fromisoformat(date) if date else _latest_trade_date(db, variety)
+    requested = date_cls.fromisoformat(date) if date else None
+
+    # 非交易日回退：取不晚于请求日期的最近一条快照
+    trade_date = sentiment_repository.latest_date_on_or_before(db, variety, requested)
 
     snap = None
     price = None
@@ -52,6 +50,7 @@ def overview(
     data = {
         "variety": variety,
         "date": trade_date.isoformat() if trade_date else None,
+        "requestedDate": requested.isoformat() if requested else None,
         "bull": snap.bull_count if snap else 0,
         "bear": snap.bear_count if snap else 0,
         "flat": snap.flat_count if snap else 0,
