@@ -2,8 +2,8 @@
 -- AI 金融报告分析市场走势 · 建表脚本（MySQL 8.0 / MariaDB 10.4+）
 -- 执行：mysql -u<user> -p < 01_create_tables.sql
 -- ============================================================
-CREATE DATABASE IF NOT EXISTS futures_dashboard DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE futures_dashboard;
+CREATE DATABASE IF NOT EXISTS project_8 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE project_8;
 
 -- 1. 机构
 CREATE TABLE IF NOT EXISTS t_institution (

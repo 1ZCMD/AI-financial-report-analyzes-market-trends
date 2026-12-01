@@ -12,8 +12,9 @@ from sqlalchemy.orm import sessionmaker  # noqa: E402
 from app.api.overview import overview  # noqa: E402
 from app.api.ranking import ranking  # noqa: E402
 from app.api.views import views  # noqa: E402
+from app.api.history import history  # noqa: E402
 from app.database import Base  # noqa: E402
-from app.models import DailyPrice, DailySentiment, Variety  # noqa: E402
+from app.models import DailyPrice, DailySentiment, Institution, Report, Variety  # noqa: E402
 
 
 @pytest.fixture()
@@ -53,6 +54,8 @@ def test_overview_falls_back_to_previous_trading_day(db):
     assert data["requestedDate"] == "2024-03-23"  # 用户选择
     assert data["bull"] == 5 and data["consensusIndex"] == 0.0
     assert data["closePrice"] == 3580.0
+    assert data["delta"] == 14.3      # 0.0 - (-14.3)
+    assert data["parseRate"] is None  # 没有研报记录
 
 
 def test_overview_uses_requested_day_when_trading(db):
@@ -99,3 +102,22 @@ def test_ranking_empty_when_no_history(db):
 def test_ranking_bear_order(db):
     resp = ranking(date="2024-03-22", type="bear", limit=10, db=db)
     assert resp["data"][0]["variety"] == "RB"  # RB=0, CU=28.6 → 升序 RB 在前
+
+
+def test_history_returns_reports_array(db):
+    data = body(history(variety="RB", start="2024-03-21", end="2024-03-25", db=db))
+    assert data["reports"] == [10, 10, 10]      # 与 t_daily_sentiment.report_count 对应
+    assert len(data["dates"]) == 3
+
+
+def test_overview_parse_rate_from_reports(db):
+    inst = Institution(name="宝城期货")
+    db.add(inst)
+    db.flush()
+    for i, status in enumerate(["ok", "ok", "failed"]):
+        db.add(Report(institution_id=inst.id, report_date=date(2024, 3, 22),
+                      report_no=f"r{i}", file_hash=f"h{i}", parse_status=status))
+    db.commit()
+
+    data = body(overview(variety="RB", date="2024-03-22", db=db))
+    assert data["parseRate"] == 66.7            # 2/3

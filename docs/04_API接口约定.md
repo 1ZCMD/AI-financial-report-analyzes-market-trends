@@ -19,10 +19,14 @@
 {"code":0,"msg":"success","data":{
   "variety":"RB","date":"2024-03-22","requestedDate":"2024-03-23",
   "bull":5,"bear":5,"flat":4,"total":14,
-  "consensusIndex":0.0,"closePrice":3580.0,"changePct":0.5,
-  "reportCount":10,"institutionCount":14,"updatedAt":"15:30:12"
+  "consensusIndex":0.0,"delta":14.3,
+  "closePrice":3580.0,"changePct":0.5,
+  "reportCount":10,"institutionCount":14,"parseRate":null,"updatedAt":"15:30:12"
 }}
 ```
+
+- `delta`：与前一交易日指数之差，没有前一日数据时为 `null`；
+- `parseRate`：当日研报解析成功率（`t_report.parse_status='ok'` 占比），当日没有研报记录时为 `null`，前端显示 `-`。
 
 ## 3. GET /api/v1/views?variety=RB&date=2024-03-29
 
@@ -49,10 +53,13 @@
   "variety":"RB",
   "dates":["2024-03-28","2024-03-29"],
   "bull":[4,4],"bear":[6,6],"flat":[4,4],
+  "reports":[10,10],
   "price":[3580.0,3590.0],
   "index":[-14.3,-14.3]
 }}
 ```
+
+`reports` 为每日研报数量（来自 `t_daily_sentiment.report_count`），供历史表格直接显示。
 
 ## 5. GET /api/v1/ranking?date=2024-03-29&type=bull&limit=10
 
